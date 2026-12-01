@@ -27,7 +27,7 @@ const artifacts = entries.filter((entry) => {
   return lowerName.endsWith('.exe') || lowerName.endsWith('.apk') || lowerName.endsWith('.appimage') || lowerName.endsWith('.ipa');
 });
 
-const expectedCounts = { android: 2, windows: 2, linux: 2, ios: 1 };
+const expectedCounts = { android: 1, windows: 2, linux: 2, ios: 1 };
 const expectedCount = expectedCounts[platform];
 if (artifacts.length !== expectedCount) {
   throw new Error(`Expected ${expectedCount} release installers for ${platform}, found ${artifacts.length} in ${directory}.`);

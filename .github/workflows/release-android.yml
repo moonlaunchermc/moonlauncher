@@ -4,10 +4,10 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: Android standalone launcher release tag
+        description: Android ARM64 launcher release tag
         required: true
         type: string
-        default: v2.1.3
+        default: v3.2.0-beta.1
   push:
     tags:
       - 'v*'
@@ -83,10 +83,9 @@ jobs:
           CURSEFORGE_API_KEY: ${{ secrets.api_key_curseforge || secrets.API_KEY_CURSEFORGE || secrets.CURSEFORGE_API_KEY || secrets.CURSEFORGE_API_TOKEN }}
         run: node android/rebrand-zalith.mjs runtime "$RELEASE_TAG"
 
-      - name: Install Android Rust build tools
+      - name: Install Android ARM64 build tools
         run: |
           rustup target add aarch64-linux-android
-          rustup target add armv7-linux-androideabi
           cargo install cargo-ndk --locked
 
       - name: Set up Gradle
@@ -102,16 +101,23 @@ jobs:
           cd runtime
           chmod +x gradlew
           gradle :ZalithLauncher:assembleDebug -Darch=arm64
-          find ZalithLauncher/build/outputs/apk/debug -maxdepth 1 -type f -name '*.apk' -exec cp {} /tmp/moon-arm64.apk \;
-          gradle :ZalithLauncher:assembleDebug -Darch=arm32
+          mapfile -t apks < <(find ZalithLauncher/build/outputs/apk/debug -maxdepth 1 -type f -name '*.apk' -print)
+          if [[ "${#apks[@]}" -ne 1 ]]; then
+            echo "::error::Expected exactly one ARM64 APK, found ${#apks[@]}."
+            exit 1
+          fi
           cd ..
           mkdir -p release-artifacts
-          cp /tmp/moon-arm64.apk "release-artifacts/Moon-Launcher-${{ github.event_name == 'schedule' && 'v3.2.0' || inputs.release_tag || github.ref_name }}-Android-arm64.apk"
-          armv7_apk="$(find runtime/ZalithLauncher/build/outputs/apk/debug -maxdepth 1 -type f -name '*.apk' ! -samefile /tmp/moon-arm64.apk | head -n 1)"
-          if [[ -z "$armv7_apk" ]]; then
-            armv7_apk="$(find runtime/ZalithLauncher/build/outputs/apk/debug -maxdepth 1 -type f -name '*.apk' | head -n 1)"
+          arm64_apk="release-artifacts/Moon-Launcher-${{ github.event_name == 'schedule' && 'v3.2.0' || inputs.release_tag || github.ref_name }}-Android-arm64.apk"
+          cp "${apks[0]}" "$arm64_apk"
+          if ! unzip -Z1 "$arm64_apk" | grep 'lib/arm64-v8a/' >/dev/null; then
+            echo "::error::The APK does not contain ARM64 native libraries."
+            exit 1
           fi
-          cp "$armv7_apk" "release-artifacts/Moon-Launcher-${{ github.event_name == 'schedule' && 'v3.2.0' || inputs.release_tag || github.ref_name }}-Android-armv7.apk"
+          if unzip -Z1 "$arm64_apk" | grep 'lib/armeabi-v7a/' >/dev/null; then
+            echo "::error::The ARM64-only release unexpectedly contains ARMv7 libraries."
+            exit 1
+          fi
 
       - name: Validate and checksum Android artifact
         run: |
@@ -135,6 +141,7 @@ jobs:
           name: Moon Launcher Android ${{ github.event_name == 'schedule' && 'v3.2.0' || inputs.release_tag || github.ref_name }}
           prerelease: ${{ env.IS_PRERELEASE == 'true' }}
           generate_release_notes: true
+          overwrite_files: ${{ github.event_name == 'workflow_dispatch' }}
           files: |
             release-artifacts/Moon-Launcher-${{ github.event_name == 'schedule' && 'v3.2.0' || inputs.release_tag || github.ref_name }}-Android-*.apk
             release-artifacts/SHA256SUMS.txt
