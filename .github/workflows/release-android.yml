@@ -99,6 +99,7 @@ jobs:
           CURSEFORGE_API_KEY: ${{ secrets.api_key_curseforge || secrets.API_KEY_CURSEFORGE || secrets.CURSEFORGE_API_KEY || secrets.CURSEFORGE_API_TOKEN }}
         run: |
           cd runtime
+          runtime_root="$PWD"
           chmod +x gradlew
           gradle :ZalithLauncher:assembleDebug -Darch=arm64
           mapfile -t apks < <(find ZalithLauncher/build/outputs/apk/debug -maxdepth 1 -type f -name '*.apk' -print)
@@ -106,10 +107,9 @@ jobs:
             echo "::error::Expected exactly one ARM64 APK, found ${#apks[@]}."
             exit 1
           fi
-          cd ..
-          mkdir -p release-artifacts
-          arm64_apk="release-artifacts/Moon-Launcher-${{ github.event_name == 'schedule' && 'v3.2.0' || inputs.release_tag || github.ref_name }}-Android-arm64.apk"
-          cp "${apks[0]}" "$arm64_apk"
+          mkdir -p ../release-artifacts
+          arm64_apk="../release-artifacts/Moon-Launcher-${{ github.event_name == 'schedule' && 'v3.2.0' || inputs.release_tag || github.ref_name }}-Android-arm64.apk"
+          cp "$runtime_root/${apks[0]}" "$arm64_apk"
           if ! unzip -Z1 "$arm64_apk" | grep 'lib/arm64-v8a/' >/dev/null; then
             echo "::error::The APK does not contain ARM64 native libraries."
             exit 1
