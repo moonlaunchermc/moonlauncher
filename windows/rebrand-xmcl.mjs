@@ -153,7 +153,9 @@ await replaceOnce(
 );
 const loginForm = path.join(renderer, 'src/components/UserLoginForm.vue');
 const homeView = path.join(renderer, 'src/views/Home.vue');
+const modView = path.join(renderer, 'src/views/Mod.vue');
 const sidebarView = path.join(renderer, 'src/views/AppSideBarClassic.vue');
+const marketListHeader = path.join(renderer, 'src/components/MarketListHeader.vue');
 const instanceItemView = path.join(renderer, 'src/views/AppSideBarInstanceItem.vue');
 const instanceGroupItemView = path.join(renderer, 'src/views/AppSideBarGroupItem.vue');
 const downloadController = path.join(xmclRoot, 'xmcl-runtime/network/BmclDownloadController.ts');
@@ -727,6 +729,19 @@ await replaceOnce(
   ':default-percent="36"',
 );
 await replaceOnce(
+  path.join(renderer, 'src/components/MarketBase.vue'),
+  `      flex-left
+      :min-percent="minPercentage ?? 30"`,
+  `      flex-left
+      :visible-right="!hideRight"
+      :min-percent="minPercentage ?? 30"`
+);
+await replaceOnce(
+  path.join(renderer, 'src/components/MarketBase.vue'),
+  '  minPercentage?: number\n}>()',
+  '  minPercentage?: number\n  hideRight?: boolean\n}>()'
+);
+await replaceOnce(
   downloadController,
   `* Parallel segment count for range-split downloads.
    * @default 4`,
@@ -737,6 +752,75 @@ await replaceOnce(
   downloadController,
   'this.rangeConcurrency = options.rangeConcurrency ?? 4',
   'this.rangeConcurrency = options.rangeConcurrency ?? 8',
+);
+await replaceOnce(
+  marketListHeader,
+  `    <v-btn
+      v-shared-tooltip="() => t('mod.denseView')"`,
+  `    <v-btn
+      v-if="showDensityToggle"
+      v-shared-tooltip="() => t('mod.denseView')"`
+);
+await replaceOnce(
+  marketListHeader,
+  'defineProps<{',
+  'withDefaults(defineProps<{'
+);
+await replaceOnce(
+  marketListHeader,
+  '  total?: number\n}>()',
+  '  total?: number\n  showDensityToggle?: boolean\n}>(), {\n  showDensityToggle: true,\n})'
+);
+await replaceOnce(
+  modView,
+  `    :items="groupedItems"
+    :selection-mode="isLocalView && selectionMode"`,
+  `    :items="groupedItems"
+    :hide-right="source === 'remote'"
+    :selection-mode="isLocalView && selectionMode"`
+);
+await replaceOnce(
+  modView,
+  `        :total="!isLocalView ? totalAvailable : undefined"
+      >`,
+  `        :total="!isLocalView ? totalAvailable : undefined"
+        :show-density-toggle="source !== 'remote'"
+      >`
+);
+await replaceOnce(
+  modView,
+  `      >
+        <v-btn
+          v-if="isLocalView"`,
+  `      >
+        <v-chip
+          v-if="source === 'remote' && runtime.minecraft"
+          data-testid="mod-download-target"
+          label
+          size="small"
+          variant="tonal"
+        >
+          <v-icon start size="small">sports_esports</v-icon>
+          {{ runtime.minecraft }}
+          <span v-if="modLoader"> · {{ modLoader }}</span>
+        </v-chip>
+        <v-btn
+          v-if="isLocalView"`
+);
+await replaceOnce(
+  modView,
+  `          v-if="!isLocalView"
+          v-shared-tooltip="() => groupInstalled`,
+  `          v-if="source !== 'remote'"
+          v-shared-tooltip="() => groupInstalled`
+);
+await replaceOnce(
+  modView,
+  `      <MarketFilterPanel
+        :curseforge-category="curseforgeCategory"`,
+  `      <MarketFilterPanel
+        v-if="source !== 'remote'"
+        :curseforge-category="curseforgeCategory"`
 );
 await replaceOnce(
   sidebarView,
