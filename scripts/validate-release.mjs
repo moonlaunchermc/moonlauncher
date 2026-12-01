@@ -15,7 +15,7 @@ if (!expectedPrefix.test(tag || '')) {
   throw new Error(`Tag ${tag || '(missing)'} does not match the ${platform} release format.`);
 }
 
-const version = (tag.match(/(?:^v|^ios-v)(.+)$/) || [])[1];
+const version = tag.replace(expectedPrefix, '');
 if (!/^\d+\.\d+\.\d+(?:-[a-z]+(?:\.[0-9]+)?)?$/.test(version || '')) {
   throw new Error(`Release tag has an invalid semantic version: ${tag}`);
 }
