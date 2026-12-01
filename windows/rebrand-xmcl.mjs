@@ -156,11 +156,112 @@ const homeView = path.join(renderer, 'src/views/Home.vue');
 const modView = path.join(renderer, 'src/views/Mod.vue');
 const sidebarView = path.join(renderer, 'src/views/AppSideBarClassic.vue');
 const marketListHeader = path.join(renderer, 'src/components/MarketListHeader.vue');
+const resourcePackView = path.join(renderer, 'src/views/ResourcePack.vue');
+const shaderPackView = path.join(renderer, 'src/views/ShaderPack.vue');
+const storeEntryView = path.join(renderer, 'src/views/StoreEntry.vue');
 const instanceItemView = path.join(renderer, 'src/views/AppSideBarInstanceItem.vue');
 const instanceGroupItemView = path.join(renderer, 'src/views/AppSideBarGroupItem.vue');
 const downloadController = path.join(xmclRoot, 'xmcl-runtime/network/BmclDownloadController.ts');
 const vuetifyConfig = path.join(renderer, 'src/vuetify.ts');
 const searchModel = path.join(renderer, 'src/composables/search.ts');
+await replaceOnce(
+  resourcePackView,
+  '<MarketBase\n    :items="items"',
+  '<MarketBase\n    :hide-right="source === \'remote\'"\n    :items="items"',
+);
+await replaceOnce(
+  shaderPackView,
+  '<MarketBase\n    :items="all"',
+  '<MarketBase\n    :hide-right="source === \'remote\'"\n    :items="all"',
+);
+await replaceOnce(
+  storeEntryView,
+  'class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6 pb-20"',
+  'class="moon-store-results grid grid-cols-1 gap-2 pb-20"',
+);
+await replaceOnce(
+  storeEntryView,
+  '</style>',
+  `</style>
+<style>
+.store-entry .moon-store-results [data-testid="store-project-card"] {
+  min-height: 136px;
+  max-height: 156px;
+  flex-direction: row;
+  border-radius: 12px;
+}
+
+.store-entry .moon-store-results .explore-card__media {
+  width: 220px;
+  min-width: 220px;
+  height: auto;
+  flex: none;
+  aspect-ratio: auto;
+}
+
+.store-entry .moon-store-results .explore-card__content {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 6px 16px;
+  padding: 12px 16px;
+}
+
+.store-entry .moon-store-results .explore-card__content > div:first-child {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.store-entry .moon-store-results .explore-card__content > p {
+  grid-column: 1;
+  grid-row: 2;
+  height: auto;
+  margin: 0;
+}
+
+.store-entry .moon-store-results .explore-card__stats {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  min-width: 130px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0 0 0 16px;
+  border-top: 0;
+  border-left: 1px solid rgba(128, 128, 128, 0.18);
+}
+
+@media (max-width: 700px) {
+  .store-entry .moon-store-results [data-testid="store-project-card"] {
+    max-height: none;
+    flex-direction: column;
+  }
+
+  .store-entry .moon-store-results .explore-card__media {
+    width: 100%;
+    min-width: 0;
+    aspect-ratio: 16 / 9;
+  }
+
+  .store-entry .moon-store-results .explore-card__content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .store-entry .moon-store-results .explore-card__stats {
+    grid-column: 1;
+    grid-row: 3;
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 10px 0 0;
+    border-top: 1px solid rgba(128, 128, 128, 0.18);
+    border-left: 0;
+  }
+}
+</style>`,
+);
 await replaceOnce(
   vuetifyConfig,
   "primary: '#4caf50',\n          accent: '#00e676',",
@@ -169,9 +270,21 @@ await replaceOnce(
 await replaceOnce(
   homeView,
   "import HomeCriticalError from './HomeCriticalError.vue'",
-  "import moonLogo from '@/assets/moon-logo.png'\nimport moonHero from '@/assets/moon-hero.webp'\nimport HomeCriticalError from './HomeCriticalError.vue'"
+  "import moonLogo from '@/assets/moon-logo.png'\nimport moonHero from '@/assets/moon-indonesia-background.svg'\nimport HomeCriticalError from './HomeCriticalError.vue'",
 );
 await replaceOnce(homeView, "import HomeGrid from './HomeGrid.vue'\n", '');
+await replaceOnce(
+  homeView,
+  `  <div
+    ref="scrollElement"
+    class="select-none"
+    :class="{ 'h-full': isFocus }"`,
+  `  <div
+    ref="scrollElement"
+    class="moon-home-background select-none"
+    :style="{ '--moon-indonesia-background': 'url(' + moonHero + ')' }"
+    :class="{ 'h-full': isFocus }"`,
+);
 await replaceOnce(
   loginForm,
   `    <UserLoginAuthoritySelect
@@ -230,7 +343,7 @@ await replaceOnce(
 await replaceOnce(
   homeView,
   '          <HomeGrid />',
-  `          <section class="moon-hero mx-3 mb-6" data-testid="moon-hero">
+  `          <section class="moon-hero mb-6" data-testid="moon-hero">
             <img class="moon-hero__art" :src="moonHero" alt="" />
             <div class="moon-hero__content">
               <div class="moon-hero__brandline">
@@ -913,17 +1026,30 @@ await replaceOnce(
   '</script>',
   `</script>
 <style>
+.moon-home-background {
+  position: relative;
+  isolation: isolate;
+  min-height: 100%;
+  background-color: #101916;
+  background-image:
+    linear-gradient(180deg, rgba(7, 14, 12, 0.62), rgba(7, 14, 12, 0.82)),
+    var(--moon-indonesia-background);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-attachment: fixed;
+}
+
 .moon-hero {
   position: relative;
   isolation: isolate;
   display: flex;
-  width: min(1120px, calc(100% - 24px));
-  min-height: 260px;
+  width: calc(100% + 24px);
+  min-height: clamp(420px, 72vh, 720px);
   align-items: center;
   overflow: hidden;
-  margin-inline: auto;
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.16);
-  border-radius: 10px;
+  margin-left: -12px;
+  border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.16);
   background: #151d1b;
 }
 
@@ -1185,7 +1311,7 @@ await replaceOnce(
 
 @media (max-width: 700px) {
   .moon-hero {
-    min-height: 270px;
+    min-height: clamp(360px, 62vh, 500px);
   }
 
   .moon-hero__content {
@@ -1279,7 +1405,10 @@ await mkdir(rendererAssets, { recursive: true });
 await mkdir(electronIcons, { recursive: true });
 await generateMoonAssets(electronIcons);
 await copyFile(path.join(electronIcons, 'moon-logo.png'), path.join(rendererAssets, 'moon-logo.png'));
-await copyFile(path.join(renderer, 'src/assets/banners/1.20.webp'), path.join(rendererAssets, 'moon-hero.webp'));
+await copyFile(
+  path.join(projectRoot, 'windows/moon-indonesia-background.svg'),
+  path.join(rendererAssets, 'moon-indonesia-background.svg'),
+);
 
 const electronController = path.join(electronApp, 'main/ElectronController.ts');
 const electronControllerSource = await readFile(electronController, 'utf8');
