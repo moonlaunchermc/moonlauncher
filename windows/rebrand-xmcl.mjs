@@ -185,27 +185,35 @@ await replaceOnce(
   `</style>
 <style>
 .store-entry .moon-store-results [data-testid="store-project-card"] {
-  min-height: 136px;
-  max-height: 156px;
+  min-height: 88px;
+  max-height: 112px;
   flex-direction: row;
+  align-items: center;
   border-radius: 12px;
 }
 
 .store-entry .moon-store-results .explore-card__media {
-  width: 220px;
-  min-width: 220px;
-  height: auto;
+  width: 48px;
+  min-width: 48px;
+  height: 48px;
+  margin-left: 12px;
   flex: none;
-  aspect-ratio: auto;
+  aspect-ratio: 1;
+  border-radius: 8px;
+}
+
+.store-entry .moon-store-results .explore-card__media > div {
+  display: none;
 }
 
 .store-entry .moon-store-results .explore-card__content {
   display: grid;
   min-width: 0;
+  flex: 1;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: 6px 16px;
-  padding: 12px 16px;
+  grid-template-rows: auto auto;
+  gap: 4px 14px;
+  padding: 9px 12px;
 }
 
 .store-entry .moon-store-results .explore-card__content > div:first-child {
@@ -220,43 +228,52 @@ await replaceOnce(
   margin: 0;
 }
 
+.store-entry .moon-store-results .explore-card__avatar {
+  display: none;
+}
+
 .store-entry .moon-store-results .explore-card__stats {
   grid-column: 2;
   grid-row: 1 / 3;
-  min-width: 130px;
+  min-width: 140px;
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  gap: 10px;
+  gap: 7px;
   margin: 0;
-  padding: 0 0 0 16px;
+  padding: 0 0 0 14px;
   border-top: 0;
   border-left: 1px solid rgba(128, 128, 128, 0.18);
 }
 
 @media (max-width: 700px) {
   .store-entry .moon-store-results [data-testid="store-project-card"] {
+    min-height: 80px;
     max-height: none;
-    flex-direction: column;
   }
 
   .store-entry .moon-store-results .explore-card__media {
-    width: 100%;
-    min-width: 0;
-    aspect-ratio: 16 / 9;
+    width: 42px;
+    min-width: 42px;
+    height: 42px;
+    margin-left: 9px;
   }
 
   .store-entry .moon-store-results .explore-card__content {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    gap: 4px;
+    padding: 8px 9px;
   }
 
   .store-entry .moon-store-results .explore-card__stats {
     grid-column: 1;
     grid-row: 3;
     flex-direction: row;
-    justify-content: space-between;
-    padding: 10px 0 0;
-    border-top: 1px solid rgba(128, 128, 128, 0.18);
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 2px 0 0;
+    border-top: 0;
     border-left: 0;
   }
 }
