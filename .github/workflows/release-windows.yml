@@ -92,7 +92,16 @@ jobs:
           pnpm run build
           $destination = Join-Path $env:GITHUB_WORKSPACE 'windows/dist'
           New-Item -ItemType Directory -Force $destination | Out-Null
-          Copy-Item 'xmcl-electron-app/build/output/*.exe' $destination
+          $installers = @(
+            (Join-Path $env:XMCL_SOURCE "xmcl-electron-app/build/output/MoonLauncher-v$env:RELEASE_VERSION-x64.exe"),
+            (Join-Path $env:XMCL_SOURCE "xmcl-electron-app/build/output/MoonLauncher-v$env:RELEASE_VERSION-ia32.exe")
+          )
+          foreach ($installer in $installers) {
+            if (-not (Test-Path -LiteralPath $installer)) {
+              throw "Expected architecture-specific installer was not built: $installer"
+            }
+            Copy-Item -LiteralPath $installer -Destination $destination
+          }
           Copy-Item 'xmcl-electron-app/build/Moon-Third-Party-Notices.txt' $destination
 
       - name: Sign and verify Windows installer
