@@ -154,6 +154,9 @@ await replaceOnce(
 const loginForm = path.join(renderer, 'src/components/UserLoginForm.vue');
 const homeView = path.join(renderer, 'src/views/Home.vue');
 const sidebarView = path.join(renderer, 'src/views/AppSideBarClassic.vue');
+const instanceItemView = path.join(renderer, 'src/views/AppSideBarInstanceItem.vue');
+const instanceGroupItemView = path.join(renderer, 'src/views/AppSideBarGroupItem.vue');
+const downloadController = path.join(xmclRoot, 'xmcl-runtime/network/BmclDownloadController.ts');
 const vuetifyConfig = path.join(renderer, 'src/vuetify.ts');
 const searchModel = path.join(renderer, 'src/composables/search.ts');
 await replaceOnce(
@@ -166,6 +169,7 @@ await replaceOnce(
   "import HomeCriticalError from './HomeCriticalError.vue'",
   "import moonLogo from '@/assets/moon-logo.png'\nimport moonHero from '@/assets/moon-hero.webp'\nimport HomeCriticalError from './HomeCriticalError.vue'"
 );
+await replaceOnce(homeView, "import HomeGrid from './HomeGrid.vue'\n", '');
 await replaceOnce(
   loginForm,
   `    <UserLoginAuthoritySelect
@@ -300,10 +304,10 @@ await replaceOnce(
                 >
                   <v-icon start class="moon-action-button__icon">drive_folder_upload</v-icon>
                   {{ t('instance.installModpack') }}
-                </v-btn>              </div>
+                </v-btn>
+              </div>
             </div>
-          </section>
-          <HomeGrid />`,
+          </section>`,
 );
 await rebrandTextFiles(path.join(renderer, 'src'));
 await rebrandTextFiles(path.join(renderer, 'locales'));
@@ -319,11 +323,90 @@ await replaceOnce(
         v-shared-tooltip.right="() => t('shared.back')"`,
   `    <div class="moon-sidebar-brand" aria-label="Moon Launcher">
       <img :src="moonLogo" alt="" />
-      <span>MOON</span>
+      <span class="moon-sidebar-brand__name">MOON</span>
+      <span class="moon-sidebar-brand__subtitle">Minecraft Launcher</span>
     </div>
     <div v-roving-tabindex role="group" class="sidebar__section">
       <button
         v-shared-tooltip.right="() => t('shared.back')"`,
+);
+await replaceOnce(
+  sidebarView,
+  `        <PlayerAvatar
+          class="overflow-hidden rounded-full"
+          :src="gameProfile?.textures?.SKIN?.url"
+          :dimension="32"
+        />
+      </AppSideBarItem>`,
+  `        <PlayerAvatar
+          class="overflow-hidden rounded-full"
+          :src="gameProfile?.textures?.SKIN?.url"
+          :dimension="32"
+        />
+        <span class="moon-sidebar-label">{{ t('myStuff') }}</span>
+      </AppSideBarItem>`,
+);
+await replaceOnce(
+  sidebarView,
+  `        <v-icon class="sidebar-item__icon" :size="28">
+          store
+        </v-icon>
+      </AppSideBarItem>`,
+  `        <v-icon class="sidebar-item__icon" :size="28">
+          store
+        </v-icon>
+        <span class="moon-sidebar-label">{{ t('store.name', 2) }}</span>
+      </AppSideBarItem>`,
+);
+await replaceOnce(
+  sidebarView,
+  `        <v-icon v-else class="sidebar-item__icon" :size="23">
+          smart_toy
+        </v-icon>
+      </AppSideBarItem>`,
+  `        <v-icon v-else class="sidebar-item__icon" :size="23">
+          smart_toy
+        </v-icon>
+        <span class="moon-sidebar-label">{{ t('agent.title') }}</span>
+      </AppSideBarItem>`,
+);
+await replaceOnce(
+  sidebarView,
+  `        <v-icon class="sidebar-item__icon" :size="23">
+          hub
+        </v-icon>
+      </AppSideBarItem>`,
+  `        <v-icon class="sidebar-item__icon" :size="23">
+          hub
+        </v-icon>
+        <span class="moon-sidebar-label">{{ t('multiplayer.togetherName') }}</span>
+      </AppSideBarItem>`,
+);
+await replaceOnce(
+  sidebarView,
+  `          <v-icon class="sidebar-item__icon">
+            settings
+          </v-icon>
+        </v-badge>
+      </AppSideBarItem>`,
+  `          <v-icon class="sidebar-item__icon">
+            settings
+          </v-icon>
+        </v-badge>
+        <span class="moon-sidebar-label">{{ t('setting.name', 2) }}</span>
+      </AppSideBarItem>`,
+);
+await replaceOnce(
+  sidebarView,
+  `        <v-icon :size="18">
+          arrow_back
+        </v-icon>
+      </button>`,
+  `        <v-icon :size="18">
+          arrow_back
+        </v-icon>
+        <span class="moon-sidebar-label">{{ t('shared.back') }}</span>
+      </button>`,
 );
 await replaceOnce(
   sidebarView,
@@ -371,7 +454,242 @@ await replaceOnce(
   width: 28px;
   height: 28px;
 }
+
+.sidebar {
+  min-width: 220px;
+  width: 220px;
+  padding: 12px 10px;
+  border-radius: 0 14px 14px 0;
+}
+
+.sidebar__section {
+  align-items: stretch;
+  padding: 0;
+  gap: 2px;
+}
+
+.sidebar__instances {
+  padding: 4px 0;
+}
+
+.sidebar__divider {
+  margin: 8px 8px;
+  height: 1px;
+}
+
+.sidebar-back-btn {
+  width: 100%;
+  height: 38px;
+  justify-content: flex-start;
+  gap: 11px;
+  margin: 0 0 8px;
+  padding: 0 12px;
+}
+
+.moon-sidebar-brand {
+  display: grid;
+  grid-template-columns: 38px 1fr;
+  grid-template-rows: 20px 16px;
+  width: 100%;
+  align-items: center;
+  justify-items: start;
+  column-gap: 10px;
+  row-gap: 0;
+  margin: 0 0 14px;
+  padding: 2px 10px;
+  font-size: 12px;
+}
+
+.moon-sidebar-brand--horizontal {
+  display: flex;
+  width: auto;
+  grid-template-columns: none;
+  grid-template-rows: none;
+  padding: 0;
+}
+
+.moon-sidebar-brand--horizontal img {
+  grid-row: auto;
+}
+
+.moon-sidebar-brand img {
+  grid-row: 1 / 3;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+
+.moon-sidebar-brand__name {
+  align-self: end;
+  font-size: 13px;
+  line-height: 16px;
+}
+
+.moon-sidebar-brand__subtitle {
+  align-self: start;
+  color: rgba(var(--v-theme-on-surface), 0.58);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 14px;
+}
+
+.moon-sidebar-heading {
+  padding: 7px 12px 4px;
+  color: rgba(var(--v-theme-on-surface), 0.54);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sidebar :deep(.sidebar-item) {
+  width: 100%;
+  height: 40px;
+  margin: 2px 0;
+}
+
+.sidebar :deep(.sidebar-item__content) {
+  width: 100%;
+  height: 40px;
+  justify-content: flex-start;
+  gap: 11px;
+  padding: 0 12px;
+  border-radius: 9px;
+}
+
+.sidebar :deep(.sidebar-item__icon) {
+  display: inline-flex;
+  flex: none;
+  width: 21px;
+  height: 21px;
+  border-radius: 0;
+  background: transparent;
+  color: rgba(var(--v-theme-on-surface), 0.76);
+}
+
+.sidebar :deep(.sidebar-item.router-link-active .sidebar-item__icon),
+.sidebar :deep(.sidebar-item--active .sidebar-item__icon),
+.sidebar :deep(.sidebar-item:hover .sidebar-item__icon) {
+  background: transparent;
+  color: inherit;
+}
+
+.moon-sidebar-label {
+  overflow: hidden;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 550;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar :deep(.sidebar-instance-wrapper) {
+  height: 44px;
+  justify-content: stretch;
+}
+
+.sidebar :deep(.sidebar-instance) {
+  width: 100%;
+  height: 40px;
+}
+
+.sidebar :deep(.sidebar-instance__content) {
+  width: 100%;
+  height: 40px;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 0 8px;
+  border-radius: 9px;
+}
+
+.sidebar :deep(.sidebar-instance__image) {
+  flex: none;
+  width: 26px !important;
+  height: 26px !important;
+  border-radius: 6px;
+}
+
+.sidebar :deep(.sidebar-instance__name) {
+  overflow: hidden;
+  color: rgba(var(--v-theme-on-surface), 0.82);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar :deep(.sidebar-instance--active .sidebar-instance__content) {
+  background: rgba(var(--v-theme-primary), 0.16);
+  box-shadow: none;
+}
+
+.sidebar :deep(.sidebar-group-wrapper--expanded) {
+  width: 100%;
+  align-self: stretch;
+  border-radius: 10px;
+}
+
+.sidebar :deep(.sidebar-group) {
+  justify-content: flex-start;
+  height: 40px;
+  gap: 10px;
+  padding: 0 8px;
+}
+
+.sidebar :deep(.sidebar-group__content) {
+  display: flex;
+  flex: none;
+  width: 100%;
+  height: 40px;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 0 8px;
+  border-radius: 9px;
+}
+
+.sidebar :deep(.sidebar-group__name) {
+  overflow: hidden;
+  color: rgba(var(--v-theme-on-surface), 0.82);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar :deep(.sidebar-instances__skeleton) {
+  width: 100%;
+  height: 40px;
+  margin: 2px 0;
+}
 </style>`,
+);
+await replaceOnce(
+  sidebarView,
+  `    </div>
+
+    <div class="sidebar__divider" />
+
+    <div
+      ref="instancesScrollEl"`,
+  `    </div>
+
+    <div v-roving-tabindex role="group" class="sidebar__section sidebar__discover">
+      <div class="moon-sidebar-heading">{{ t('store.discover') }}</div>
+      <AppSideBarItem
+        v-for="action in marketShortcuts"
+        :key="action.id"
+        :data-testid="\`nav-content-\${action.id}\`"
+        v-shared-tooltip.right="() => action.label"
+        :to="action.to"
+        :aria-label="action.label"
+      >
+        <v-icon class="sidebar-item__icon" :size="21">{{ action.icon }}</v-icon>
+        <span class="moon-sidebar-label">{{ action.label }}</span>
+      </AppSideBarItem>
+    </div>
+
+    <div class="sidebar__divider" />
+
+    <div
+      ref="instancesScrollEl"`,
 );
 await replaceOnce(
   sidebarView,
@@ -380,20 +698,45 @@ await replaceOnce(
       <AppSideBarInstances />`,
   `      class="sidebar__instances"
     >
-      <div v-roving-tabindex role="group" class="sidebar__section sidebar__quick-links">
-        <AppSideBarItem
-          v-for="action in marketShortcuts"
-          :key="action.id"
-          :data-testid="\`nav-content-\${action.id}\`"
-          v-shared-tooltip.right="() => action.label"
-          :to="action.to"
-          :aria-label="action.label"
-        >
-          <v-icon class="sidebar-item__icon" :size="24">{{ action.icon }}</v-icon>
-        </AppSideBarItem>
-      </div>
-      <div class="sidebar__divider" />
+      <div class="moon-sidebar-heading">{{ t('instance.name', 2) }}</div>
       <AppSideBarInstances />`,
+);
+await replaceOnce(
+  instanceItemView,
+  `        />
+        <span v-if="isLaunching(path)" class="sidebar-instance__status">`,
+  `        />
+        <span class="sidebar-instance__name">{{ name }}</span>
+        <span v-if="isLaunching(path)" class="sidebar-instance__status">`,
+);
+await replaceOnce(
+  instanceGroupItemView,
+  `            folder_open
+          </v-icon>
+        </Transition>
+      </span>`,
+  `            folder_open
+          </v-icon>
+        </Transition>
+        <span class="sidebar-group__name">{{ group.name }}</span>
+      </span>`,
+);
+await replaceOnce(
+  path.join(renderer, 'src/components/MarketBase.vue'),
+  ':default-percent="30"',
+  ':default-percent="36"',
+);
+await replaceOnce(
+  downloadController,
+  `* Parallel segment count for range-split downloads.
+   * @default 4`,
+  `* Parallel segment count for range-split downloads.
+   * @default 8`,
+);
+await replaceOnce(
+  downloadController,
+  'this.rangeConcurrency = options.rangeConcurrency ?? 4',
+  'this.rangeConcurrency = options.rangeConcurrency ?? 8',
 );
 await replaceOnce(
   sidebarView,
@@ -474,11 +817,11 @@ await replaceOnce(
   `const settingsAriaLabel = computed(() => t('setting.name', 2))`,
   `const settingsAriaLabel = computed(() => t('setting.name', 2))
 const marketShortcuts = computed(() => [
-  { id: 'mods', label: t('modrinth.projectType.mod'), icon: 'extension', to: { path: '/mods', query: { source: 'remote' } } },
+    { id: 'mods', label: t('modrinth.projectType.mod'), icon: 'extension', to: '/mods?source=remote' },
   { id: 'modpacks', label: t('modrinth.projectType.modpack'), icon: 'inventory_2', to: '/store' },
-  { id: 'resourcepacks', label: t('modrinth.projectType.resourcepack'), icon: 'palette', to: { path: '/resourcepacks', query: { source: 'remote' } } },
-  { id: 'shaders', label: t('modrinth.projectType.shader'), icon: 'flare', to: { path: '/shaderpacks', query: { source: 'remote' } } },
-  { id: 'datapacks', label: t('modrinth.projectType.datapack'), icon: 'data_object', to: { path: '/save', query: { source: 'remote', modrinthCategories: 'datapack' } } },
+    { id: 'resourcepacks', label: t('modrinth.projectType.resourcepack'), icon: 'palette', to: '/resourcepacks?source=remote' },
+    { id: 'shaders', label: t('modrinth.projectType.shader'), icon: 'flare', to: '/shaderpacks?source=remote' },
+    { id: 'datapacks', label: t('modrinth.projectType.datapack'), icon: 'data_object', to: '/save?source=remote&modrinthCategories=datapack' },
 ])`,
 );
 await replaceOnce(
@@ -490,9 +833,11 @@ await replaceOnce(
   position: relative;
   isolation: isolate;
   display: flex;
-  min-height: 310px;
+  width: min(1120px, calc(100% - 24px));
+  min-height: 260px;
   align-items: center;
   overflow: hidden;
+  margin-inline: auto;
   border: 1px solid rgba(var(--v-theme-on-surface), 0.16);
   border-radius: 10px;
   background: #151d1b;
@@ -519,7 +864,7 @@ await replaceOnce(
 
 .moon-hero__content {
   display: flex;
-  width: min(720px, 78%);
+  width: min(660px, 78%);
   flex-direction: column;
   align-items: flex-start;
   padding: 32px 40px;
@@ -599,6 +944,8 @@ await replaceOnce(
 }
 
 .moon-quick-access {
+  width: min(1120px, calc(100% - 24px));
+  margin-inline: auto;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
@@ -696,9 +1043,59 @@ await replaceOnce(
   color: rgb(var(--v-theme-accent));
 }
 
+.store {
+  width: min(1280px, 100%);
+  align-items: stretch;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.market-base {
+  overflow: hidden;
+  border: 1px solid rgba(var(--v-theme-on-surface), 0.1);
+  border-radius: 14px;
+  background: rgba(var(--v-theme-surface), 0.28);
+}
+
+.market-base .market-list-header {
+  min-height: 48px;
+  margin: 10px 10px 4px;
+  padding-inline: 12px;
+  border: 1px solid rgba(var(--v-theme-on-surface), 0.08);
+  border-radius: 10px;
+  background: rgba(var(--v-theme-surface), 0.55);
+}
+
+.market-base .v-virtual-scroll {
+  padding: 4px 8px 12px;
+}
+
+.market-base .v-list-item {
+  margin: 3px 4px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+}
+
+.market-base .v-list-item:hover,
+.market-base .v-list-item--active {
+  border-color: rgba(var(--v-theme-primary), 0.26);
+}
+
+.market-base .market-right {
+  margin: 12px;
+  padding: 18px;
+  border: 1px solid rgba(var(--v-theme-on-surface), 0.1);
+  border-radius: 12px;
+  background: rgba(var(--v-theme-surface), 0.58);
+}
+
 @media (max-width: 1000px) {
   .moon-quick-access {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .store {
+    padding: 10px;
   }
 }
 
@@ -712,8 +1109,17 @@ await replaceOnce(
     padding: 22px;
   }
 
+  .moon-quick-access__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .moon-hero h1 {
     font-size: 28px;
+  }
+
+  .market-base .market-right {
+    margin: 8px;
+    padding: 12px;
   }
 }
 </style>`,
@@ -742,7 +1148,7 @@ function chooseQuickAuthority(value: string) {
   nextTick(() => accountInput.value?.focus())
 }
 
-async function chooseYggdrasilProvider(host, authorityUrl) {
+async function chooseYggdrasilProvider(host: string, authorityUrl: string) {
   quickAuthError.value = ''
   const existingElyBy = items.value.find((item) => {
     try {
